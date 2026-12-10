@@ -20,7 +20,7 @@ final class ScrollEngine {
     private var tau = 0.06
     private var timer: Timer?
 
-    func handle(_ event: CGEvent) -> CGEvent? {
+    func handle(_ event: CGEvent, boost: Double = 1) -> CGEvent? {
         guard event.getIntegerValueField(.scrollWheelEventIsContinuous) == 0 else { return event }
         let s = SettingsStore.shared.settings.scroll
         let inFlags = event.flags
@@ -40,9 +40,10 @@ final class ScrollEngine {
         var consumed: CGEventFlags = []
         let now = ProcessInfo.processInfo.systemUptime
         let slowTick = s.preciseWhenSlow && now - lastTick > Self.slowTickGap
-        let precise = held(s.preciseModifier) || slowTick, swift = held(s.swiftModifier)
+        let precise = held(s.preciseModifier) || slowTick
+        let boost = held(s.swiftModifier) ? max(boost, Self.swiftBoost) : boost
         if held(s.preciseModifier), let f = s.preciseModifier.flag { consumed.insert(f) }
-        if swift, let f = s.swiftModifier.flag { consumed.insert(f) }
+        if held(s.swiftModifier), let f = s.swiftModifier.flag { consumed.insert(f) }
         if held(s.horizontalModifier), let f = s.horizontalModifier.flag {
             consumed.insert(f) // also stops apps from swapping axes a second time on Shift
             if dx == 0 { (dx, dy) = (dy, 0) }
@@ -52,7 +53,7 @@ final class ScrollEngine {
         streak = direction == lastDirection && now - lastTick < Self.accelerationWindow ? streak + 1 : 0
         lastDirection = direction
         lastTick = now
-        let px = Self.tickPixels(speed: s.speed, streak: s.acceleration ? streak : 0, precise: precise, swift: swift)
+        let px = Self.tickPixels(speed: s.speed, streak: s.acceleration ? streak : 0, precise: precise, boost: boost)
         let outFlags = inFlags.subtracting(consumed)
 
         if s.smoothness == .off {
@@ -170,7 +171,10 @@ final class ScrollEngine {
 
     static func acceleration(streak: Int) -> Double { min(1 + 0.3 * Double(streak), 5) }
 
-    static func tickPixels(speed: ScrollSpeed, streak: Int, precise: Bool, swift: Bool) -> Double {
+    /// Distance multiplier of the fast scrolling modifier key.
+    static let swiftBoost = 3.0
+
+    static func tickPixels(speed: ScrollSpeed, streak: Int, precise: Bool, boost: Double) -> Double {
         let base: Double
         if precise {
             base = 12
@@ -178,7 +182,7 @@ final class ScrollEngine {
             let step: Double = switch speed { case .slow: 40; case .medium: 60; case .fast: 90 }
             base = step * acceleration(streak: streak)
         }
-        return swift ? base * 3 : base
+        return base * boost
     }
 
     static func lines(forPixels px: Double) -> Int { max(1, Int((px / 20).rounded())) }
@@ -193,10 +197,11 @@ final class ScrollEngine {
         assert(acceleration(streak: 0) == 1)
         assert(acceleration(streak: 3) > acceleration(streak: 1))
         assert(acceleration(streak: 1000) == 5)
-        assert(tickPixels(speed: .fast, streak: 0, precise: false, swift: false)
-               > tickPixels(speed: .slow, streak: 0, precise: false, swift: false))
-        assert(tickPixels(speed: .medium, streak: 10, precise: true, swift: false) == 12) // precise ignores acceleration
-        assert(tickPixels(speed: .medium, streak: 0, precise: false, swift: true) == 180)
+        assert(tickPixels(speed: .fast, streak: 0, precise: false, boost: 1)
+               > tickPixels(speed: .slow, streak: 0, precise: false, boost: 1))
+        assert(tickPixels(speed: .medium, streak: 10, precise: true, boost: 1) == 12) // precise ignores acceleration
+        assert(tickPixels(speed: .medium, streak: 0, precise: false, boost: swiftBoost) == 180)
+        assert(tickPixels(speed: .medium, streak: 0, precise: false, boost: 10) == 600)
         assert(lines(forPixels: 12) == 1 && lines(forPixels: 60) == 3)
         assert(abs(decayFraction(dt: 0.06, tau: 0.06) - (1 - exp(-1))) < 1e-12)
 

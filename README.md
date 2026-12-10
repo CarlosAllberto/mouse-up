@@ -42,7 +42,7 @@ It reads mouse events through a macOS event tap, changes the ones you configured
 - **Precise scrolling:** turning the wheel slowly gives small, exact steps. You can turn this off.
 - **Reverse direction:** vertical and horizontal separately, independent of the system setting.
 - **Hold a key while scrolling:** <kbd>⌥</kbd> precise, <kbd>⇧</kbd> horizontal, <kbd>⌘</kbd> zoom, <kbd>⌃</kbd> fast. Each key can be changed or turned off.
-- **Button shortcuts:** for back, forward and extra buttons, a separate action for click, double click, triple click, hold, hold and scroll up, hold and scroll down.
+- **Button shortcuts:** for back, forward and extra buttons, a separate action for click, double click, triple click, hold, hold and scroll up, hold and scroll down. Set **Hold and scroll up/down** to **Fast Scrolling** to scroll fast while the button is held, at 2×, 3×, 5× or 10×.
 - **Click and drag:** hold a button and drag for Mission Control and Spaces, to scroll content, or for your own action in each direction (up, down, left, right).
 - **Actions:** Back, Forward, Middle Click, Mission Control, App Exposé, Show Desktop, Launchpad, Space left or right, Look Up, Smart Zoom, Volume Up and Down, Play / Pause, Next and Previous Track, or any keyboard shortcut.
 - **The wheel button stays native:** middle click and middle drag keep working in apps like Figma and browsers.

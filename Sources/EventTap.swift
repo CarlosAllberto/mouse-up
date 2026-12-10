@@ -47,7 +47,12 @@ final class EventTap {
         guard SettingsStore.shared.settings.enabled,
               event.getIntegerValueField(.eventSourceUserData) != Self.syntheticTag else { return event }
         switch type {
-        case .scrollWheel: return ButtonEngine.shared.scrolled(event) ? nil : ScrollEngine.shared.handle(event)
+        case .scrollWheel:
+            switch ButtonEngine.shared.scrolled(event) {
+            case .consumed: return nil
+            case .fast(let speed): return ScrollEngine.shared.handle(event, boost: speed)
+            case .normal: return ScrollEngine.shared.handle(event)
+            }
         case .otherMouseDown, .otherMouseUp, .otherMouseDragged: return ButtonEngine.shared.handle(type, event)
         default: return event
         }

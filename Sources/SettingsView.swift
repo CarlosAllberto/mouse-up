@@ -87,8 +87,14 @@ private struct ButtonsTab: View {
                     ActionPicker(title: "Double click", action: $mapping.doubleClick)
                     ActionPicker(title: "Triple click", action: $mapping.tripleClick)
                     ActionPicker(title: "Hold", action: $mapping.hold)
-                    ActionPicker(title: "Hold and scroll up", action: $mapping.scrollUp)
-                    ActionPicker(title: "Hold and scroll down", action: $mapping.scrollDown)
+                    ActionPicker(title: "Hold and scroll up", action: $mapping.scrollUp, presets: ButtonAction.presets + [.fastScroll])
+                    ActionPicker(title: "Hold and scroll down", action: $mapping.scrollDown, presets: ButtonAction.presets + [.fastScroll])
+                    if mapping.scrollUp == .fastScroll || mapping.scrollDown == .fastScroll {
+                        Picker("Fast scrolling speed", selection: $mapping.fastScrollSpeed) {
+                            ForEach([2.0, 3, 5, 10], id: \.self) { Text("\(Int($0))×").tag($0) }
+                        }
+                        .pickerStyle(.segmented)
+                    }
                     Picker("Click and drag", selection: $mapping.drag) {
                         ForEach(DragAction.allCases) { Text($0.label).tag($0) }
                     }
@@ -166,13 +172,14 @@ private func buttonName(_ button: Int64) -> String {
 private struct ActionPicker: View {
     let title: String
     @Binding var action: ButtonAction
+    var presets = ButtonAction.presets
     @State private var recording = false
     private static let shortcutTag = -1
 
     var body: some View {
         HStack {
             Picker(title, selection: Binding(get: selection, set: select)) {
-                ForEach(ButtonAction.presets.indices, id: \.self) { Text(ButtonAction.presets[$0].label).tag($0) }
+                ForEach(presets.indices, id: \.self) { Text(presets[$0].label).tag($0) }
                 Divider()
                 Text("Keyboard Shortcut").tag(Self.shortcutTag)
             }
@@ -183,7 +190,7 @@ private struct ActionPicker: View {
     }
 
     private func selection() -> Int {
-        recording || action.shortcut != nil ? Self.shortcutTag : ButtonAction.presets.firstIndex(of: action) ?? 0
+        recording || action.shortcut != nil ? Self.shortcutTag : presets.firstIndex(of: action) ?? 0
     }
 
     private func select(_ tag: Int) {
@@ -191,7 +198,7 @@ private struct ActionPicker: View {
             if action.shortcut == nil { recording = true }
         } else {
             recording = false
-            action = ButtonAction.presets[tag]
+            action = presets[tag]
         }
     }
 }
@@ -338,6 +345,7 @@ extension ButtonAction {
         case .playPause: return "Play / Pause"
         case .nextTrack: return "Next Track"
         case .previousTrack: return "Previous Track"
+        case .fastScroll: return "Fast Scrolling"
         case .shortcut(let s): return s.display
         }
     }

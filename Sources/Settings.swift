@@ -60,6 +60,7 @@ enum ButtonAction: Codable, Equatable, Hashable {
     case missionControl, appExpose, showDesktop, launchpad
     case spaceLeft, spaceRight, lookUp, smartZoom
     case volumeUp, volumeDown, playPause, nextTrack, previousTrack
+    case fastScroll // hold and scroll only: the wheel scrolls fast while the button is down
     case shortcut(KeyShortcut)
 }
 
@@ -81,11 +82,12 @@ struct ButtonMapping: Codable, Equatable, Identifiable {
     var dragRight: ButtonAction = .none
     var scrollUp: ButtonAction = .none   // wheel up while the button is held
     var scrollDown: ButtonAction = .none // wheel down while the button is held
+    var fastScrollSpeed = 3.0           // distance multiplier when scrollUp/scrollDown is .fastScroll
     var id: Int64 { button }
 }
 
 extension ButtonMapping {
-    private enum CodingKeys: String, CodingKey { case button, click, doubleClick, tripleClick, hold, drag, dragUp, dragDown, dragLeft, dragRight, scrollUp, scrollDown }
+    private enum CodingKeys: String, CodingKey { case button, click, doubleClick, tripleClick, hold, drag, dragUp, dragDown, dragLeft, dragRight, scrollUp, scrollDown, fastScrollSpeed }
 
     /// Missing keys fall back to defaults, so settings saved by older versions still load.
     init(from decoder: Decoder) throws {
@@ -102,6 +104,7 @@ extension ButtonMapping {
         dragRight = try c.decodeIfPresent(ButtonAction.self, forKey: .dragRight) ?? .none
         scrollUp = try c.decodeIfPresent(ButtonAction.self, forKey: .scrollUp) ?? .none
         scrollDown = try c.decodeIfPresent(ButtonAction.self, forKey: .scrollDown) ?? .none
+        fastScrollSpeed = try c.decodeIfPresent(Double.self, forKey: .fastScrollSpeed) ?? 3
     }
 }
 

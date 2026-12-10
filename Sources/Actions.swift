@@ -5,7 +5,7 @@ import Carbon.HIToolbox
 enum Actions {
     static func perform(_ action: ButtonAction) {
         switch action {
-        case .none: break
+        case .none, .fastScroll: break // fastScroll is applied by EventTap/ScrollEngine, not here
         case .middleClick: click(button: 2)
         // shortcut: cmd+[ / cmd+] only works in apps that bind them (browsers, Finder, Xcode), upgrade to app-specific events if users ask
         case .back: key(kVK_ANSI_LeftBracket, .maskCommand)

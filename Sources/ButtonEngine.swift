@@ -35,19 +35,23 @@ final class ButtonEngine {
         }
     }
 
-    /// Wheel tick while a button with scroll actions is held: run the action, swallow the tick,
+    enum ScrollResult { case normal, fast(Double), consumed }
+
+    /// Wheel tick while a button with scroll actions is held: run the action (or scroll fast for Fast Scrolling),
     /// and mark the press used so releasing it does not also click.
-    func scrolled(_ event: CGEvent) -> Bool {
+    func scrolled(_ event: CGEvent) -> ScrollResult {
         guard event.getIntegerValueField(.scrollWheelEventIsContinuous) == 0,
-              let (button, p) = presses.first(where: { $0.value.mapping.hasScroll }) else { return false }
+              let (button, p) = presses.first(where: { $0.value.mapping.hasScroll }) else { return .normal }
         let delta = event.getIntegerValueField(.scrollWheelEventDeltaAxis1)
-        guard delta != 0 else { return true }
+        guard delta != 0 else { return .consumed }
         // Natural scrolling flips the delta; undo it so "up" means pushing the wheel away.
         let inverted = NSEvent(cgEvent: event)?.isDirectionInvertedFromDevice ?? false
-        Actions.perform((delta > 0) != inverted ? p.mapping.scrollUp : p.mapping.scrollDown)
+        let action = (delta > 0) != inverted ? p.mapping.scrollUp : p.mapping.scrollDown
         p.holdTask?.cancel()
         presses[button]?.consumed = true
-        return true
+        if action == .fastScroll { return .fast(p.mapping.fastScrollSpeed) }
+        Actions.perform(action)
+        return .consumed
     }
 
     private func down(_ button: Int64, _ event: CGEvent) -> CGEvent? {

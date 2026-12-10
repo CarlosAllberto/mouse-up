@@ -42,7 +42,7 @@ Ele lê os eventos do mouse por um event tap do macOS, altera os que você confi
 - **Rolagem precisa:** girar a rodinha devagar dá passos pequenos e exatos. Dá para desligar.
 - **Inverter direção:** vertical e horizontal separados, independente do ajuste do sistema.
 - **Segurar uma tecla ao rolar:** <kbd>⌥</kbd> precisa, <kbd>⇧</kbd> horizontal, <kbd>⌘</kbd> zoom, <kbd>⌃</kbd> rápida. Cada tecla pode ser trocada ou desligada.
-- **Atalhos nos botões:** para voltar, avançar e botões extras, uma ação separada para clique, duplo clique, clique triplo, segurar, segurar e rolar para cima, segurar e rolar para baixo.
+- **Atalhos nos botões:** para voltar, avançar e botões extras, uma ação separada para clique, duplo clique, clique triplo, segurar, segurar e rolar para cima, segurar e rolar para baixo. Escolha **Fast Scrolling** em **Hold and scroll up/down** para rolar rápido enquanto segura o botão, a 2×, 3×, 5× ou 10×.
 - **Clicar e arrastar:** segure um botão e arraste para Mission Control e Spaces, para rolar o conteúdo, ou para uma ação sua em cada direção (cima, baixo, esquerda, direita).
 - **Ações:** Back, Forward, Middle Click, Mission Control, App Exposé, Show Desktop, Launchpad, Space à esquerda ou à direita, Look Up, Smart Zoom, Volume Up e Down, Play / Pause, Next e Previous Track, ou qualquer atalho de teclado.
 - **A rodinha continua nativa:** o clique e o arrasto do botão do meio continuam funcionando em apps como Figma e navegadores.
